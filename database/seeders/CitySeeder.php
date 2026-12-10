@@ -1,0 +1,39 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\City;
+use App\Models\Province;
+use Illuminate\Database\Seeder;
+
+class CitySeeder extends Seeder
+{
+    public function run(): void
+    {
+        $province = Province::where('code', 'SUMSEL')->firstOrFail();
+
+        City::create([
+            'province_id' => $province->id,
+            'code' => '16.71',
+            'name' => 'Kota Palembang',
+        ]);
+
+        City::create([
+            'province_id' => $province->id,
+            'code' => '16.72',
+            'name' => 'Kota Pagar Alam',
+        ]);
+
+        City::create([
+            'province_id' => $province->id,
+            'code' => '16.73',
+            'name' => 'Kota Lubuk Linggau',
+        ]);
+
+        City::create([
+            'province_id' => $province->id,
+            'code' => '16.74',
+            'name' => 'Kota Prabumulih',
+        ]);
+    }
+}
