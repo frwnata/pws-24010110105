@@ -12,12 +12,17 @@ Project ini merupakan implementasi REST API pengelolaan data wilayah menggunakan
 
 ## Hasil Perhitungan Provinsi (Bagian A)
 
-Berdasarkan perhitungan sesuai ketentuan tugas, provinsi yang diperoleh adalah:
+Berdasarkan NIM **24010110105**, dua digit terakhir NIM adalah **05**.
 
-- **Kode Provinsi:** SUMSEL
-- **Nama Provinsi:** Sumatera Selatan
+Perhitungan nomor provinsi:
 
-Data City dan District pada project ini mengacu pada provinsi tersebut.
+- Dua digit terakhir NIM: 05
+- Nilai perhitungan: 5 mod 38 = 5
+- Nomor provinsi: 5 + 1 = **6**
+- Provinsi nomor 6: **Sumatera Selatan**
+- Kode Provinsi: **SUMSEL**
+
+Data City dan District pada project ini mengacu pada provinsi Sumatera Selatan.
 
 ## Daftar Endpoint API
 
