@@ -10,6 +10,7 @@ use App\Models\District;
 
 class DistrictController extends Controller
 {
+    // Menampilkan semua kecamatan
     public function index()
     {
         return DistrictResource::collection(
@@ -17,6 +18,7 @@ class DistrictController extends Controller
         );
     }
 
+    // Menampilkan kecamatan berdasarkan kota
     public function byCity(City $city)
     {
         return DistrictResource::collection(
@@ -24,6 +26,7 @@ class DistrictController extends Controller
         );
     }
 
+    // Menampilkan detail kecamatan
     public function show(District $district)
     {
         $district->load('city');
@@ -31,6 +34,7 @@ class DistrictController extends Controller
         return new DistrictResource($district);
     }
 
+    // Menambahkan kecamatan
     public function store(DistrictRequest $request)
     {
         $district = District::create($request->validated());
@@ -40,6 +44,7 @@ class DistrictController extends Controller
             ->setStatusCode(201);
     }
 
+    // Memperbarui kecamatan
     public function update(DistrictRequest $request, District $district)
     {
         $district->update($request->validated());
@@ -48,10 +53,31 @@ class DistrictController extends Controller
         return new DistrictResource($district);
     }
 
+    // Menghapus kecamatan
     public function destroy(District $district)
     {
         $district->delete();
 
         return response()->noContent();
+    }
+
+    // Memulihkan kecamatan yang sudah dihapus
+    public function restore(int $id)
+    {
+        $district = District::onlyTrashed()->find($id);
+
+        abort_if(!$district, 404, 'Data not found.');
+
+        $city = City::withTrashed()->find($district->city_id);
+
+        abort_if(
+            $city && $city->trashed(),
+            409,
+            'City is deleted.'
+        );
+
+        $district->restore();
+
+        return new DistrictResource($district->load('city'));
     }
 }

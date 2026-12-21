@@ -67,8 +67,9 @@ Base URL: `http://127.0.0.1:8000/api`
 3. Salin `.env.example` menjadi `.env`.
 4. Sesuaikan konfigurasi database pada `.env`.
 5. Jalankan `php artisan key:generate`.
-6. Jalankan migrasi dan seeder dengan `php artisan migrate --seed`.
-7. Jalankan server menggunakan `php artisan serve`.
+6. Jalankan `php artisan jwt:secret` untuk membuat JWT secret.
+7. Jalankan migrasi dan seeder dengan `php artisan migrate --seed`.
+8. Jalankan server menggunakan `php artisan serve`.
 
 ## Teknologi
 
@@ -77,3 +78,110 @@ Base URL: `http://127.0.0.1:8000/api`
 - MySQL
 - REST API
 - Postman
+
+## Tugas 3 – Mengamankan API Wilayah dengan JWT dan Hak Akses
+
+### 1. Authentication menggunakan JWT
+
+API wilayah diamankan menggunakan JSON Web Token (JWT). Pengguna harus melakukan login untuk mendapatkan token sebelum mengakses endpoint yang membutuhkan autentikasi.
+
+Endpoint authentication:
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/api/login` | Login dan mendapatkan token |
+| GET | `/api/me` | Melihat informasi pengguna |
+| POST | `/api/refresh` | Memperbarui token |
+| POST | `/api/logout` | Logout |
+
+### 2. Akun Pengujian
+
+Berikut akun yang disediakan melalui `UserSeeder`:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@example.com | admin123 |
+| Operator | operator@example.com | operator123 |
+| User | user@example.com | user123 |
+
+### 3. Hak Akses Berdasarkan Role
+
+| Hak Akses | Admin | Operator | User |
+|---|:---:|:---:|:---:|
+| Melihat Province, City, District | ✓ | ✓ | ✓ |
+| Mengelola Province | ✓ | ✗ | ✗ |
+| Mengelola City dan District | ✓ | ✓ | ✗ |
+| Restore City dan District | ✓ | ✗ | ✗ |
+
+### 4. Endpoint Restore
+
+Restore digunakan untuk mengembalikan data City atau District yang sebelumnya dihapus menggunakan soft delete.
+
+| Method | Endpoint | Hak Akses |
+|---|---|---|
+| POST | `/api/cities/{id}/restore` | Admin |
+| POST | `/api/districts/{id}/restore` | Admin |
+
+### 5. Hasil Pengujian
+
+Pengujian dilakukan menggunakan Postman dengan hasil:
+
+- Request tanpa token menghasilkan **401 Unauthorized**.
+- User dapat melihat data wilayah dengan **200 OK**.
+- User tidak dapat mengelola City dan District (**403 Forbidden**).
+- Operator dapat mengelola City dan District.
+- Operator tidak dapat mengelola Province (**403 Forbidden**).
+- Operator tidak dapat melakukan restore (**403 Forbidden**).
+- Admin berhasil melakukan restore data (**200 OK**).
+- Restore data yang sudah aktif menghasilkan **404 Not Found**.
+- Restore City ketika Province induknya dihapus menghasilkan **409 Conflict**.
+- Restore District ketika City induknya dihapus menghasilkan **409 Conflict**.
+
+### 6. Contoh Respons Restore Berhasil (200 OK)
+
+Request:
+
+`POST /api/districts/11/restore`
+
+Response:
+
+```json
+{
+  "data": {
+    "id": 11,
+    "city_id": 6,
+    "code": "16.99.01",
+    "name": "Kecamatan Percobaan",
+    "city": {
+      "id": 6,
+      "province_id": 6,
+      "code": "16.99",
+      "name": "Kota Percobaan",
+      "created_at": "2026-12-21T05:12:48.000000Z",
+      "updated_at": "2026-12-21T05:22:37.000000Z"
+    },
+    "created_at": "2026-12-21T05:24:35.000000Z",
+    "updated_at": "2026-12-21T05:27:21.000000Z"
+  }
+}
+```
+
+### 7. Contoh Respons Restore Ditolak (409 Conflict)
+
+Request:
+
+`POST /api/cities/7/restore`
+
+Response:
+
+```json
+{
+  "message": "Province is deleted."
+}
+```
+
+### 8. Kesimpulan
+
+Implementasi Tugas 3 telah mencakup autentikasi JWT, pembagian hak akses berdasarkan role admin, operator, dan user, serta fitur restore City dan District dengan validasi kondisi data induk.
+
+Seluruh pengujian dilakukan untuk memastikan endpoint terlindungi dan menghasilkan status HTTP sesuai ketentuan tugas.

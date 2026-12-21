@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProvinceResource;
 use App\Models\Province;
 use App\Http\Requests\ProvinceRequest;
+use Illuminate\Support\Facades\Gate;
 
 class ProvinceController extends Controller
 {
@@ -18,6 +19,8 @@ class ProvinceController extends Controller
 
     public function store(ProvinceRequest $request)
     {
+        Gate::authorize('admin');
+
         $province = Province::create($request->validated());
 
         return new ProvinceResource($province);
@@ -30,6 +33,8 @@ class ProvinceController extends Controller
 
     public function update(ProvinceRequest $request, Province $province)
     {
+        Gate::authorize('admin');
+
         $province->update($request->validated());
 
         return new ProvinceResource($province);
@@ -37,6 +42,8 @@ class ProvinceController extends Controller
 
     public function destroy(Province $province)
     {
+        Gate::authorize('admin');
+
         if ($province->cities()->exists()) {
             return response()->json([
                 'message' => 'Province still has cities.'
